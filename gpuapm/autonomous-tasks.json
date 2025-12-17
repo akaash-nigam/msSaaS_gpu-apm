@@ -1,0 +1,330 @@
+{
+  "project": "GPU Cluster Management Platform",
+  "base_directory": "/Users/aakashnigam/Desktop/GPUAPM",
+  "backend_directory": "/Users/aakashnigam/Desktop/GPUAPM/backend",
+  "frontend_directory": "/Users/aakashnigam/Desktop/GPUAPM/frontend",
+  "api_base_url": "http://localhost:5001/api",
+
+  "architecture": {
+    "backend": {
+      "framework": "FastAPI",
+      "language": "Python",
+      "main_file": "backend/main.py",
+      "models_dir": "backend/models/",
+      "services_dir": "backend/services/",
+      "api_schemas": "backend/api/schemas.py"
+    },
+    "frontend": {
+      "framework": "Vanilla JavaScript + Chart.js",
+      "html_file": "frontend/index.html",
+      "js_file": "frontend/app.js",
+      "css_file": "frontend/styles.css"
+    }
+  },
+
+  "development_pattern": {
+    "workflow": [
+      "1. Create backend models in backend/models/",
+      "2. Create backend services in backend/services/",
+      "3. Add Pydantic schemas to backend/api/schemas.py",
+      "4. Add API endpoints to backend/main.py",
+      "5. Add frontend HTML tab/sections to frontend/index.html",
+      "6. Add frontend JavaScript functions to frontend/app.js",
+      "7. Add frontend CSS styling to frontend/styles.css (if needed)",
+      "8. Test integration"
+    ],
+    "code_style": {
+      "backend": "Follow existing patterns in main.py, use async/await, Pydantic schemas",
+      "frontend": "Follow existing patterns in app.js, use async/await, template literals for HTML"
+    }
+  },
+
+  "completed_features": [
+    "1. Real-time GPU monitoring dashboard",
+    "2. Multi-node cluster management",
+    "3. Job scheduling with priority queues",
+    "4. Cost analytics and optimization",
+    "5. Multi-user management & permissions",
+    "6. Historical metrics & analytics"
+  ],
+
+  "pending_tasks": [
+    {
+      "id": 6,
+      "name": "Auto-scaling & Smart Allocation",
+      "priority": "high",
+      "estimated_hours": 6,
+      "subtasks": [
+        {
+          "name": "Cloud Provider Integration Models",
+          "backend_file": "backend/models/cloud_provider.py",
+          "description": "Create models for cloud provider configs (AWS, GCP, Azure, Modal, etc.)",
+          "components": ["CloudProvider", "ProviderConfig", "ProvisionRequest", "NodeTemplate"]
+        },
+        {
+          "name": "Auto-scaling Service",
+          "backend_file": "backend/services/autoscaler.py",
+          "description": "Implement auto-scaling logic, demand monitoring, node provisioning/shutdown",
+          "components": ["AutoScaler", "DemandAnalyzer", "NodeProvisioner", "IdleDetector"]
+        },
+        {
+          "name": "Smart GPU Matching",
+          "backend_file": "backend/services/gpu_matcher.py",
+          "description": "Recommend best GPU type based on workload characteristics",
+          "components": ["GPUMatcher", "WorkloadAnalyzer", "GPURecommendation"]
+        },
+        {
+          "name": "Multi-cloud Optimizer",
+          "backend_file": "backend/services/cloud_optimizer.py",
+          "description": "Optimize workload placement across providers for cost",
+          "components": ["CloudOptimizer", "CostCalculator", "PlacementStrategy"]
+        },
+        {
+          "name": "Auto-scaling API Endpoints",
+          "backend_file": "backend/main.py",
+          "description": "Add REST endpoints for scaling policies, provider configs, recommendations"
+        },
+        {
+          "name": "Auto-scaling Frontend Tab",
+          "frontend_files": ["frontend/index.html", "frontend/app.js"],
+          "description": "UI for scaling policies, provider management, GPU recommendations"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Run Templates & Reproducibility",
+      "priority": "high",
+      "estimated_hours": 5,
+      "subtasks": [
+        {
+          "name": "Template Models",
+          "backend_file": "backend/models/template.py",
+          "description": "Models for run templates, environment configs, snapshots",
+          "components": ["RunTemplate", "EnvironmentSnapshot", "TemplateConfig"]
+        },
+        {
+          "name": "Template Manager Service",
+          "backend_file": "backend/services/template_manager.py",
+          "description": "CRUD operations for templates, cloning runs, version control",
+          "components": ["TemplateManager", "RunCloner", "EnvironmentManager"]
+        },
+        {
+          "name": "External Tracking Integration",
+          "backend_file": "backend/services/experiment_tracker.py",
+          "description": "Integration with MLflow, Weights & Biases",
+          "components": ["ExperimentTracker", "MLflowIntegration", "WandbIntegration"]
+        },
+        {
+          "name": "Template API Endpoints",
+          "backend_file": "backend/main.py",
+          "description": "REST endpoints for templates CRUD, cloning, tracking integration"
+        },
+        {
+          "name": "Template Frontend Tab",
+          "frontend_files": ["frontend/index.html", "frontend/app.js"],
+          "description": "UI for templates library, clone runs, save configurations"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Enhanced Monitoring",
+      "priority": "medium",
+      "estimated_hours": 6,
+      "subtasks": [
+        {
+          "name": "Custom Dashboard Models",
+          "backend_file": "backend/models/dashboard.py",
+          "description": "Models for custom dashboards, widgets, layouts",
+          "components": ["CustomDashboard", "Widget", "DashboardLayout"]
+        },
+        {
+          "name": "Log Streaming Service",
+          "backend_file": "backend/services/log_streamer.py",
+          "description": "Real-time log streaming with WebSocket support",
+          "components": ["LogStreamer", "LogBuffer", "WebSocketManager"]
+        },
+        {
+          "name": "GPU Profiler",
+          "backend_file": "backend/services/gpu_profiler.py",
+          "description": "Detailed GPU memory profiling, kernel analysis",
+          "components": ["GPUProfiler", "MemoryAnalyzer", "KernelProfiler"]
+        },
+        {
+          "name": "Bottleneck Detector",
+          "backend_file": "backend/services/bottleneck_detector.py",
+          "description": "Detect network bandwidth and disk I/O bottlenecks",
+          "components": ["BottleneckDetector", "NetworkAnalyzer", "DiskIOAnalyzer"]
+        },
+        {
+          "name": "Monitoring API Endpoints",
+          "backend_file": "backend/main.py",
+          "description": "REST/WebSocket endpoints for dashboards, logs, profiling"
+        },
+        {
+          "name": "Enhanced Monitoring Tab",
+          "frontend_files": ["frontend/index.html", "frontend/app.js"],
+          "description": "Custom dashboards, live logs, profiling views, bottleneck alerts"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Collaboration Features",
+      "priority": "medium",
+      "estimated_hours": 4,
+      "subtasks": [
+        {
+          "name": "Collaboration Models",
+          "backend_file": "backend/models/collaboration.py",
+          "description": "Models for sharing, comments, tags, search",
+          "components": ["RunShare", "Comment", "Tag", "SearchIndex"]
+        },
+        {
+          "name": "Collaboration Service",
+          "backend_file": "backend/services/collaboration.py",
+          "description": "Share runs, comment threads, tagging, advanced search",
+          "components": ["SharingManager", "CommentManager", "TagManager", "SearchEngine"]
+        },
+        {
+          "name": "Report Generator",
+          "backend_file": "backend/services/report_generator.py",
+          "description": "Generate PDF and CSV reports",
+          "components": ["ReportGenerator", "PDFExporter", "CSVExporter"]
+        },
+        {
+          "name": "Collaboration API Endpoints",
+          "backend_file": "backend/main.py",
+          "description": "REST endpoints for sharing, comments, tags, search, exports"
+        },
+        {
+          "name": "Collaboration Frontend Features",
+          "frontend_files": ["frontend/index.html", "frontend/app.js"],
+          "description": "Share modal, comments section, tag filters, search bar, export buttons"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Health Checks & Diagnostics",
+      "priority": "high",
+      "estimated_hours": 5,
+      "subtasks": [
+        {
+          "name": "Health Check Models",
+          "backend_file": "backend/models/health.py",
+          "description": "Models for health tests, diagnostics, maintenance",
+          "components": ["HealthCheck", "DiagnosticTest", "TestResult", "MaintenanceAlert"]
+        },
+        {
+          "name": "Health Monitor Service",
+          "backend_file": "backend/services/health_monitor.py",
+          "description": "Automated health checks, GPU stress tests, network tests",
+          "components": ["HealthMonitor", "GPUStressTester", "NetworkTester", "DiagnosticRunner"]
+        },
+        {
+          "name": "Predictive Maintenance",
+          "backend_file": "backend/services/predictive_maintenance.py",
+          "description": "ML-based prediction of GPU failures, anomaly detection",
+          "components": ["PredictiveMaintenance", "AnomalyDetector", "FailurePrediction"]
+        },
+        {
+          "name": "Diagnostics API Endpoints",
+          "backend_file": "backend/main.py",
+          "description": "REST endpoints for health checks, diagnostics, stress tests, predictions"
+        },
+        {
+          "name": "Diagnostics Frontend Tab",
+          "frontend_files": ["frontend/index.html", "frontend/app.js"],
+          "description": "Health dashboard, run tests, diagnostic reports, maintenance alerts"
+        }
+      ]
+    }
+  ],
+
+  "autonomous_execution_instructions": {
+    "approach": "Work on each feature sequentially (6 → 7 → 8 → 9 → 10)",
+    "per_feature_workflow": [
+      "1. Create a comprehensive todo list for all subtasks",
+      "2. Start with backend models - create new files in backend/models/",
+      "3. Implement backend services - create new files in backend/services/",
+      "4. Add Pydantic schemas to backend/api/schemas.py",
+      "5. Add API endpoints to backend/main.py (follow existing patterns)",
+      "6. Add frontend HTML structure to frontend/index.html",
+      "7. Add frontend JavaScript to frontend/app.js",
+      "8. Add CSS styling to frontend/styles.css if needed",
+      "9. Mark subtasks as completed in todo list",
+      "10. Move to next feature"
+    ],
+    "code_patterns_to_follow": {
+      "backend_models": "See backend/models/user.py, backend/models/metrics.py for examples",
+      "backend_services": "See backend/services/user_manager.py, backend/services/scheduler.py",
+      "api_endpoints": "See backend/main.py lines 480-762 for user management endpoints",
+      "frontend_tabs": "See frontend/index.html lines 401-479 for Admin tab + Analytics tab",
+      "frontend_js": "See frontend/app.js lines 1748-2179 for user management, 2180+ for analytics"
+    },
+    "testing": {
+      "backend": "No automated tests needed for now, just ensure code runs",
+      "frontend": "Test by opening frontend/index.html in browser",
+      "integration": "Ensure API endpoints work with frontend"
+    }
+  },
+
+  "reference_implementations": {
+    "recent_features": [
+      {
+        "name": "Multi-user Management",
+        "backend_files": [
+          "backend/models/user.py",
+          "backend/services/user_manager.py",
+          "backend/main.py (lines 480-762)"
+        ],
+        "frontend_files": [
+          "frontend/index.html (lines 15-23, 65-70, 401-469)",
+          "frontend/app.js (lines 1748-2179)"
+        ]
+      },
+      {
+        "name": "Historical Analytics",
+        "backend_files": [
+          "backend/models/metrics.py",
+          "backend/main.py (lines 490-585)"
+        ],
+        "frontend_files": [
+          "frontend/index.html (lines 71-76, 444-508)",
+          "frontend/app.js (lines 2180-2568)"
+        ]
+      }
+    ]
+  },
+
+  "important_notes": [
+    "Always use async/await for backend functions",
+    "Use Pydantic BaseModel for request/response schemas",
+    "Follow RESTful conventions for API endpoints",
+    "Use template literals for HTML in JavaScript",
+    "Add proper error handling with try/catch",
+    "Use the TodoWrite tool to track progress",
+    "Mark tasks as in_progress when starting, completed when done",
+    "Comment code thoroughly for maintainability",
+    "Follow existing naming conventions",
+    "Test each feature before moving to the next"
+  ],
+
+  "permissions_granted": {
+    "file_access": "Full read/write access to /Users/aakashnigam/Desktop/GPUAPM/**",
+    "allowed_operations": [
+      "Create new files in backend/models/, backend/services/",
+      "Modify existing files: backend/main.py, backend/api/schemas.py",
+      "Modify frontend files: frontend/index.html, frontend/app.js, frontend/styles.css",
+      "Read any file in the project for reference",
+      "Use Bash for simple file operations only (ls, cat, etc.)"
+    ],
+    "restrictions": [
+      "Do not modify files outside /Users/aakashnigam/Desktop/GPUAPM/",
+      "Do not start/stop backend servers",
+      "Do not modify plan.md or autonomous-tasks.json without explicit instruction"
+    ]
+  }
+}

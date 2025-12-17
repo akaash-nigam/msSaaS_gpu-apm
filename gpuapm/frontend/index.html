@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPU APM - Cluster Management</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>GPU Cluster Manager</h1>
+            <div class="header-info">
+                <div class="user-info" id="user-info" style="display: none;">
+                    <span class="user-name" id="user-name"></span>
+                    <span class="user-role" id="user-role"></span>
+                    <button class="btn-logout" onclick="logout()">Logout</button>
+                </div>
+                <button class="btn-login" id="btn-login" onclick="showLoginModal()">Login</button>
+                <span class="status" id="status">Live</span>
+                <span class="time" id="current-time"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <!-- Core Tabs -->
+        <button class="tab-btn active" data-tab="overview">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3z"/>
+            </svg>
+            Overview
+        </button>
+        <button class="tab-btn" data-tab="nodes">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M2 4a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V4zm2-1a1 1 0 00-1 1v8a1 1 0 001 1h8a1 1 0 001-1V4a1 1 0 00-1-1H4z"/>
+            </svg>
+            Nodes
+        </button>
+        <button class="tab-btn" data-tab="runs">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M2.5 8a5.5 5.5 0 018.25-4.764.5.5 0 00.5-.866A6.5 6.5 0 1014.5 8a.5.5 0 00-1 0 5.5 5.5 0 11-11 0z"/>
+            </svg>
+            Runs
+        </button>
+        <button class="tab-btn" data-tab="scheduler">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/>
+                <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z"/>
+            </svg>
+            Scheduler
+        </button>
+        <button class="tab-btn" data-tab="templates">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M1 3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1H1zm7 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>
+                <path d="M0 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V5zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V7a2 2 0 0 1-2-2H3z"/>
+            </svg>
+            Templates
+        </button>
+        <button class="tab-btn" data-tab="analytics">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M0 0h1v15h15v1H0V0zm14.817 3.113a.5.5 0 0 1 .07.704l-4.5 5.5a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61 4.15-5.073a.5.5 0 0 1 .704-.07z"/>
+            </svg>
+            Analytics
+        </button>
+
+        <!-- Operations Dropdown -->
+        <div class="tab-dropdown">
+            <button class="tab-btn dropdown-toggle" onclick="toggleDropdown('operations')">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
+                </svg>
+                Operations
+                <svg class="dropdown-arrow" width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
+                </svg>
+            </button>
+            <div class="dropdown-menu" id="operations-dropdown">
+                <button class="dropdown-item" data-tab="monitoring" onclick="selectTab('monitoring')">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M8.5 5.5a.5.5 0 0 0-1 0v3.362l-1.429 2.38a.5.5 0 1 0 .858.515l1.5-2.5A.5.5 0 0 0 8.5 9V5.5z"/>
+                    </svg>
+                    Monitoring
+                </button>
+                <button class="dropdown-item" data-tab="diagnostics" onclick="selectTab('diagnostics')">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M7.068.727c.243-.97 1.62-.97 1.864 0l.071.286a.96.96 0 0 0 1.622.434l.205-.211c.695-.719 1.888-.03 1.613.931l-.08.284a.96.96 0 0 0 1.187 1.187l.283-.081c.96-.275 1.65.918.931 1.613l-.211.205a.96.96 0 0 0 .434 1.622l.286.071c.97.243.97 1.62 0 1.864l-.286.071a.96.96 0 0 0-.434 1.622l.211.205c.719.695.03 1.888-.931 1.613l-.284-.08a.96.96 0 0 0-1.187 1.187l.081.283c.275.96-.918 1.65-1.613.931l-.205-.211a.96.96 0 0 0-1.622.434l-.071.286c-.243.97-1.62.97-1.864 0l-.071-.286a.96.96 0 0 0-1.622-.434l-.205.211c-.695.719-1.888.03-1.613-.931l.08-.284a.96.96 0 0 0-1.186-1.187l-.284.081c-.96.275-1.65-.918-.931-1.613l.211-.205a.96.96 0 0 0-.434-1.622l-.286-.071c-.97-.243-.97-1.62 0-1.864l.286-.071a.96.96 0 0 0 .434-1.622l-.211-.205c-.719-.695-.03-1.888.931-1.613l.284.08a.96.96 0 0 0 1.187-1.186l-.081-.284c-.275-.96.918-1.65 1.613-.931l.205.211a.96.96 0 0 0 1.622-.434l.071-.286z"/>
+                    </svg>
+                    Diagnostics
+                </button>
+                <button class="dropdown-item" data-tab="allocations" onclick="selectTab('allocations')">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M1 11a1 1 0 011-1h2a1 1 0 011 1v3a1 1 0 01-1 1H2a1 1 0 01-1-1v-3zm5-4a1 1 0 011-1h2a1 1 0 011 1v7a1 1 0 01-1 1H7a1 1 0 01-1-1V7zm5-5a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V2z"/>
+                    </svg>
+                    Resources
+                </button>
+                <button class="dropdown-item" data-tab="cost" onclick="selectTab('cost')">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M4 10.781c.148 1.667 1.513 2.85 3.591 3.003V15h1.043v-1.216c2.27-.179 3.678-1.438 3.678-3.3 0-1.59-.947-2.51-2.956-3.028l-.722-.187V3.467c1.122.11 1.879.714 2.07 1.616h1.47c-.166-1.6-1.54-2.748-3.54-2.875V1H7.591v1.233c-1.939.23-3.27 1.472-3.27 3.156 0 1.454.966 2.483 2.661 2.917l.61.162v4.031c-1.149-.17-1.94-.8-2.131-1.718H4z"/>
+                    </svg>
+                    Cost Analysis
+                </button>
+            </div>
+        </div>
+
+        <!-- Settings Dropdown -->
+        <div class="tab-dropdown">
+            <button class="tab-btn dropdown-toggle" onclick="toggleDropdown('settings')">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492zM5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0z"/>
+                    <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52l-.094-.319z"/>
+                </svg>
+                Settings
+                <svg class="dropdown-arrow" width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
+                </svg>
+            </button>
+            <div class="dropdown-menu" id="settings-dropdown">
+                <button class="dropdown-item" data-tab="admin" id="admin-dropdown-btn" style="display: none;" onclick="selectTab('admin')">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4zm-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10c-2.29 0-3.516.68-4.168 1.332-.678.678-.83 1.418-.832 1.664h10z"/>
+                    </svg>
+                    Admin & Users
+                </button>
+                <button class="dropdown-item" data-tab="autoscale" onclick="selectTab('autoscale')">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5H13a.5.5 0 0 1 .364.843l-8 8.5a.5.5 0 0 1-.842-.49L6.323 9.5H3a.5.5 0 0 1-.364-.843l8-8.5a.5.5 0 0 1 .615-.09z"/>
+                    </svg>
+                    Auto-scaling & Providers
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="error-container"></div>
+
+    <!-- Overview Tab -->
+    <div class="tab-content active" id="overview-tab">
+        <div class="section-header">Cluster Statistics</div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon nodes">
+                    <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M2 4a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V4z"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">Total Nodes</div>
+                    <div class="stat-value" id="stat-nodes">0</div>
+                    <div class="stat-detail" id="stat-nodes-detail">0 healthy</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon gpus">
+                    <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M0 3a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H2a2 2 0 01-2-2V3zm12 1v8H4V4h8z"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">Total GPUs</div>
+                    <div class="stat-value" id="stat-gpus">0</div>
+                    <div class="stat-detail" id="stat-gpus-detail">0 available</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon runs">
+                    <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M10.97 4.97a.75.75 0 011.07 1.05l-3.99 4.99a.75.75 0 01-1.08.02L4.324 8.384a.75.75 0 111.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 01.02-.022z"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">Active Runs</div>
+                    <div class="stat-value" id="stat-runs">0</div>
+                    <div class="stat-detail" id="stat-runs-detail">0 pending</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon utilization">
+                    <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M1 11a1 1 0 011-1h2a1 1 0 011 1v3a1 1 0 01-1 1H2a1 1 0 01-1-1v-3zm5-4a1 1 0 011-1h2a1 1 0 011 1v7a1 1 0 01-1 1H7a1 1 0 01-1-1V7zm5-5a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V2z"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">Utilization</div>
+                    <div class="stat-value" id="stat-utilization">0%</div>
+                    <div class="stat-detail" id="stat-utilization-detail">0 / 0 allocated</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-header" style="margin-top: 30px;">Provider Distribution</div>
+        <div id="provider-stats-grid" class="gpu-types-grid"></div>
+
+        <div class="section-header" style="margin-top: 30px;">GPU Types Distribution</div>
+        <div id="gpu-types-grid" class="gpu-types-grid"></div>
+
+        <div class="section-header" style="margin-top: 30px;">Active Runs Overview</div>
+        <div id="runs-overview" class="runs-overview"></div>
+    </div>
+
+    <!-- Nodes Tab -->
+    <div class="tab-content" id="nodes-tab">
+        <div class="section-header">
+            Compute Nodes
+            <div class="filter-controls">
+                <select id="filter-provider" onchange="filterNodes()">
+                    <option value="">All Providers</option>
+                </select>
+            </div>
+            <button class="btn-primary" onclick="setupDemoCluster()" style="margin-left: 12px;">Setup Demo</button>
+        </div>
+        <div id="nodes-grid" class="nodes-grid"></div>
+    </div>
+
+    <!-- Runs Tab -->
+    <div class="tab-content" id="runs-tab">
+        <div class="section-header">
+            Training Runs
+            <div class="filter-controls">
+                <select id="filter-status" onchange="filterRuns()">
+                    <option value="">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="running">Running</option>
+                    <option value="completed">Completed</option>
+                    <option value="failed">Failed</option>
+                    <option value="stopped">Stopped</option>
+                </select>
+                <select id="filter-owner" onchange="filterRuns()">
+                    <option value="">All Owners</option>
+                </select>
+            </div>
+            <button class="btn-primary" onclick="showNewJobModal()" style="margin-left: 12px;">Create New Job</button>
+        </div>
+        <div id="runs-grid" class="runs-grid"></div>
+    </div>
+
+    <!-- Allocations Tab -->
+    <div class="tab-content" id="allocations-tab">
+        <div class="section-header">Resource Allocation</div>
+        <div id="allocation-matrix" class="allocation-matrix"></div>
+    </div>
+
+    <!-- Cost Analytics Tab -->
+    <div class="tab-content" id="cost-tab">
+        <div class="section-header">Cost Analytics</div>
+
+        <!-- Burn Rate Section -->
+        <div id="cost-burn-rate-section">
+            <h3 class="cost-section-title">Current Burn Rate</h3>
+            <div id="cost-burn-rate" class="cost-burn-rate-grid"></div>
+        </div>
+
+        <!-- Provider Comparison Section -->
+        <div id="cost-comparison-section" style="margin-top: 30px;">
+            <h3 class="cost-section-title">Provider Cost Comparison</h3>
+            <div id="cost-provider-comparison" class="cost-comparison-container"></div>
+        </div>
+
+        <!-- Idle Waste Section -->
+        <div id="cost-waste-section" style="margin-top: 30px;">
+            <h3 class="cost-section-title">Idle GPU Waste Detection</h3>
+            <div id="cost-idle-waste" class="cost-waste-container"></div>
+        </div>
+
+        <!-- Recommendations Section -->
+        <div id="cost-recommendations-section" style="margin-top: 30px;">
+            <h3 class="cost-section-title">Optimization Recommendations</h3>
+            <div id="cost-recommendations" class="cost-recommendations-container"></div>
+        </div>
+    </div>
+
+    <!-- Scheduler Tab -->
+    <div class="tab-content" id="scheduler-tab">
+        <div class="section-header">
+            Job Queue & Scheduler
+            <button class="btn-primary" onclick="triggerAutoAllocate()" style="margin-left: 12px;">Auto-Allocate</button>
+            <button class="btn-primary" onclick="triggerSmartScheduler()" style="margin-left: 8px;">Smart Schedule</button>
+        </div>
+
+        <!-- Queue Stats -->
+        <div class="stats-grid" style="margin-bottom: 30px;">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3z"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">Queued Jobs</div>
+                    <div class="stat-value" id="scheduler-queue-count">0</div>
+                    <div class="stat-detail" id="scheduler-queue-detail">No jobs waiting</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M2.5 8a5.5 5.5 0 018.25-4.764.5.5 0 00.5-.866A6.5 6.5 0 1014.5 8a.5.5 0 00-1 0 5.5 5.5 0 11-11 0z"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">Preempted Jobs</div>
+                    <div class="stat-value" id="scheduler-preempted-count">0</div>
+                    <div class="stat-detail" id="scheduler-preempted-detail">No preempted jobs</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M0 3a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H2a2 2 0 01-2-2V3zm12 1v8H4V4h8z"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">Available GPUs</div>
+                    <div class="stat-value" id="scheduler-available-gpus">0</div>
+                    <div class="stat-detail" id="scheduler-total-gpus">0 total</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Job Queue -->
+        <div class="section-header">Current Queue</div>
+        <div id="scheduler-queue" class="scheduler-queue"></div>
+
+        <!-- Preempted Jobs -->
+        <div id="scheduler-preempted-section" style="margin-top: 30px; display: none;">
+            <div class="section-header">Preempted Jobs</div>
+            <div id="scheduler-preempted" class="scheduler-preempted"></div>
+        </div>
+
+        <!-- Add to Queue Form -->
+        <div style="margin-top: 30px;">
+            <div class="section-header">Add Run to Queue</div>
+            <div class="scheduler-add-form">
+                <select id="queue-run-select" class="form-select">
+                    <option value="">Select a pending run...</option>
+                </select>
+                <input type="number" id="queue-gpu-count" class="form-input" placeholder="GPU Count" min="1" value="2">
+                <select id="queue-gpu-type" class="form-select">
+                    <option value="">Any GPU Type</option>
+                    <option value="A100-80GB">A100-80GB</option>
+                    <option value="A100-40GB">A100-40GB</option>
+                    <option value="H100-80GB">H100-80GB</option>
+                    <option value="V100-32GB">V100-32GB</option>
+                </select>
+                <label class="form-checkbox">
+                    <input type="checkbox" id="queue-same-node" checked>
+                    <span>Prefer Same Node</span>
+                </label>
+                <label class="form-checkbox">
+                    <input type="checkbox" id="queue-preemptible" checked>
+                    <span>Preemptible</span>
+                </label>
+                <button class="btn-primary" onclick="addToQueue()">Add to Queue</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Run Detail View -->
+    <div class="tab-content" id="run-detail-tab">
+        <div class="section-header">
+            <button class="btn-back" onclick="showRunsList()">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
+                </svg>
+                Back to Runs
+            </button>
+            <span id="run-detail-title"></span>
+        </div>
+
+        <div id="run-detail-content" class="run-detail-content">
+            <!-- Run header -->
+            <div id="run-detail-header" class="run-detail-header"></div>
+
+            <!-- Training progress -->
+            <div class="run-detail-section">
+                <h3 class="run-detail-section-title">Training Progress</h3>
+                <div id="run-detail-progress" class="run-detail-progress"></div>
+            </div>
+
+            <!-- Metrics charts -->
+            <div class="run-detail-section">
+                <h3 class="run-detail-section-title">Training Metrics</h3>
+                <div class="run-detail-charts">
+                    <div class="chart-container">
+                        <canvas id="loss-chart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="lr-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Allocated GPUs -->
+            <div class="run-detail-section">
+                <h3 class="run-detail-section-title">Allocated GPUs</h3>
+                <div id="run-detail-gpus" class="run-detail-gpus"></div>
+            </div>
+
+            <!-- Cost breakdown -->
+            <div class="run-detail-section">
+                <h3 class="run-detail-section-title">Resource Usage & Cost</h3>
+                <div id="run-detail-cost" class="run-detail-cost"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Node Detail View -->
+    <div class="tab-content" id="node-detail-tab">
+        <div class="section-header">
+            <button class="btn-back" onclick="showNodesList()">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
+                </svg>
+                Back to Nodes
+            </button>
+            <span id="node-detail-title"></span>
+        </div>
+
+        <div id="node-detail-content" class="node-detail-content">
+            <!-- Node header -->
+            <div id="node-detail-header" class="node-detail-header"></div>
+
+            <!-- System metrics -->
+            <div class="node-detail-section">
+                <h3 class="node-detail-section-title">System Resources</h3>
+                <div id="node-detail-system" class="node-detail-system"></div>
+            </div>
+
+            <!-- System charts -->
+            <div class="node-detail-section">
+                <h3 class="node-detail-section-title">Resource Utilization</h3>
+                <div class="node-detail-charts">
+                    <div class="chart-container">
+                        <canvas id="cpu-chart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="ram-chart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="network-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GPU details -->
+            <div class="node-detail-section">
+                <h3 class="node-detail-section-title">GPUs</h3>
+                <div id="node-detail-gpus" class="node-detail-gpus"></div>
+            </div>
+
+            <!-- Allocation info -->
+            <div class="node-detail-section">
+                <h3 class="node-detail-section-title">Current Allocations</h3>
+                <div id="node-detail-allocations" class="node-detail-allocations"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Tab -->
+    <div class="tab-content" id="admin-tab">
+        <div class="admin-header">
+            <h2>User & Organization Management</h2>
+            <div class="admin-tabs">
+                <button class="admin-tab-btn active" data-admin-tab="organizations">Organizations</button>
+                <button class="admin-tab-btn" data-admin-tab="teams">Teams</button>
+                <button class="admin-tab-btn" data-admin-tab="users">Users</button>
+                <button class="admin-tab-btn" data-admin-tab="approvals">Run Approvals</button>
+            </div>
+        </div>
+
+        <!-- Organizations View -->
+        <div class="admin-tab-content active" id="admin-organizations-tab">
+            <div class="section-header">Organizations</div>
+            <div id="organizations-grid" class="admin-grid"></div>
+        </div>
+
+        <!-- Teams View -->
+        <div class="admin-tab-content" id="admin-teams-tab">
+            <div class="section-header">Teams</div>
+            <div id="teams-grid" class="admin-grid"></div>
+        </div>
+
+        <!-- Users View -->
+        <div class="admin-tab-content" id="admin-users-tab">
+            <div class="section-header">Users</div>
+            <div id="users-grid" class="admin-grid"></div>
+        </div>
+
+        <!-- Approvals View -->
+        <div class="admin-tab-content" id="admin-approvals-tab">
+            <div class="section-header">Pending Run Approvals</div>
+            <div id="approvals-grid" class="admin-grid"></div>
+        </div>
+    </div>
+
+    <!-- Historical Analytics Tab -->
+    <div class="tab-content" id="analytics-tab">
+        <div class="analytics-header">
+            <h2>Historical Metrics & Analytics</h2>
+            <div class="analytics-controls">
+                <select id="analytics-timerange" class="form-select">
+                    <option value="1">Last 1 Hour</option>
+                    <option value="24" selected>Last 24 Hours</option>
+                    <option value="168">Last 7 Days</option>
+                    <option value="720">Last 30 Days</option>
+                </select>
+                <button class="btn-primary" onclick="refreshAnalytics()">Refresh</button>
+            </div>
+        </div>
+
+        <!-- Cluster Efficiency -->
+        <div class="section-header">Cluster Efficiency Report</div>
+        <div id="analytics-cluster-efficiency" class="analytics-efficiency-grid"></div>
+
+        <!-- Node Performance Trends -->
+        <div class="section-header" style="margin-top: 30px;">Node Performance Trends</div>
+        <div id="analytics-node-performance" class="analytics-node-grid"></div>
+
+        <!-- Run Comparison -->
+        <div class="section-header" style="margin-top: 30px;">
+            Run Comparison
+            <button class="btn-secondary" onclick="showRunComparisonModal()" style="margin-left: 12px;">Compare Runs</button>
+        </div>
+        <div id="analytics-run-comparison" class="analytics-comparison-section">
+            <p class="empty-state">Select runs to compare using the button above</p>
+        </div>
+
+        <!-- Individual Run Efficiency -->
+        <div class="section-header" style="margin-top: 30px;">Run Efficiency Scores</div>
+        <div id="analytics-run-efficiency" class="analytics-run-efficiency-grid"></div>
+    </div>
+
+    <!-- Auto-scaling Tab -->
+    <div class="tab-content" id="autoscale-tab">
+        <div class="autoscale-header">
+            <h2>Auto-scaling & Smart Allocation</h2>
+            <div class="autoscale-tabs">
+                <button class="autoscale-tab-btn active" data-autoscale-tab="providers">Providers</button>
+                <button class="autoscale-tab-btn" data-autoscale-tab="templates">Templates</button>
+                <button class="autoscale-tab-btn" data-autoscale-tab="policies">Policies</button>
+                <button class="autoscale-tab-btn" data-autoscale-tab="recommendations">GPU Recommendations</button>
+                <button class="autoscale-tab-btn" data-autoscale-tab="optimizer">Cloud Optimizer</button>
+            </div>
+        </div>
+
+        <!-- Cloud Providers View -->
+        <div class="autoscale-tab-content active" id="autoscale-providers-tab">
+            <div class="section-header">
+                Cloud Providers
+                <button class="btn-primary" onclick="showAddProviderModal()" style="margin-left: 12px;">Add Provider</button>
+            </div>
+            <div id="providers-grid" class="autoscale-grid"></div>
+
+            <div class="section-header" style="margin-top: 30px;">Available GPUs Across All Providers</div>
+            <div id="available-gpus-grid" class="autoscale-grid"></div>
+        </div>
+
+        <!-- Node Templates View -->
+        <div class="autoscale-tab-content" id="autoscale-templates-tab">
+            <div class="section-header">
+                Node Templates
+                <button class="btn-primary" onclick="showAddTemplateModal()" style="margin-left: 12px;">Create Template</button>
+            </div>
+            <div id="templates-grid" class="autoscale-grid"></div>
+        </div>
+
+        <!-- Auto-scaling Policies View -->
+        <div class="autoscale-tab-content" id="autoscale-policies-tab">
+            <div class="section-header">
+                Auto-scaling Policies
+                <button class="btn-primary" onclick="showAddPolicyModal()" style="margin-left: 12px;">Create Policy</button>
+            </div>
+            <div id="policies-grid" class="autoscale-grid"></div>
+
+            <div class="section-header" style="margin-top: 30px;">Auto-scaler Status</div>
+            <div id="autoscaler-status" class="autoscaler-status-grid"></div>
+        </div>
+
+        <!-- GPU Recommendations View -->
+        <div class="autoscale-tab-content" id="autoscale-recommendations-tab">
+            <div class="section-header">GPU Recommendations for Workload</div>
+            <div class="gpu-recommendation-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Workload Type</label>
+                        <select id="rec-workload-type" class="form-select">
+                            <option value="training_large">Large Model Training</option>
+                            <option value="training_medium">Medium Model Training</option>
+                            <option value="training_small">Small Model Training</option>
+                            <option value="inference_realtime">Real-time Inference</option>
+                            <option value="inference_batch">Batch Inference</option>
+                            <option value="fine_tuning">Fine-tuning</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Model Size (GB)</label>
+                        <input type="number" id="rec-model-size" class="form-input" placeholder="e.g., 7.5" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Precision</label>
+                        <select id="rec-precision" class="form-select">
+                            <option value="fp32">FP32</option>
+                            <option value="fp16" selected>FP16</option>
+                            <option value="int8">INT8</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Budget per Hour ($)</label>
+                        <input type="number" id="rec-budget" class="form-input" placeholder="Optional" step="0.1">
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="getGPURecommendations()">Get Recommendations</button>
+            </div>
+            <div id="gpu-recommendations-results" class="gpu-recommendations-grid"></div>
+        </div>
+
+        <!-- Cloud Optimizer View -->
+        <div class="autoscale-tab-content" id="autoscale-optimizer-tab">
+            <div class="section-header">Find Optimal Placement</div>
+            <div class="optimizer-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>GPU Type (optional)</label>
+                        <select id="opt-gpu-type" class="form-select">
+                            <option value="">Any GPU Type</option>
+                            <option value="a100_80gb">A100 80GB</option>
+                            <option value="a100_40gb">A100 40GB</option>
+                            <option value="h100">H100</option>
+                            <option value="v100">V100</option>
+                            <option value="t4">T4</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>GPU Count</label>
+                        <input type="number" id="opt-gpu-count" class="form-input" value="1" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Duration (hours)</label>
+                        <input type="number" id="opt-duration" class="form-input" placeholder="Optional" step="0.5">
+                    </div>
+                    <div class="form-group">
+                        <label>Optimization Goal</label>
+                        <select id="opt-goal" class="form-select">
+                            <option value="balance" selected>Balance</option>
+                            <option value="minimize_cost">Minimize Cost</option>
+                            <option value="maximize_performance">Maximize Performance</option>
+                            <option value="minimize_latency">Minimize Latency</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="findOptimalPlacement()">Find Best Options</button>
+            </div>
+            <div id="optimization-results" class="optimization-results-grid"></div>
+        </div>
+    </div>
+
+    <!-- Templates Tab -->
+    <div class="tab-content" id="templates-tab">
+        <div class="templates-header">
+            <h2>Run Templates & Reproducibility</h2>
+            <div class="templates-tabs">
+                <button class="templates-tab-btn active" data-templates-tab="templates">Templates</button>
+                <button class="templates-tab-btn" data-templates-tab="snapshots">Snapshots</button>
+                <button class="templates-tab-btn" data-templates-tab="experiments">Experiments</button>
+            </div>
+        </div>
+
+        <!-- Templates View -->
+        <div class="templates-tab-content active" id="templates-templates-tab">
+            <div class="section-header">
+                Run Templates
+                <button class="btn-primary" onclick="showCreateTemplateModal()" style="margin-left: 12px;">Create Template</button>
+                <button class="btn-secondary" onclick="showTemplateFromRunModal()" style="margin-left: 8px;">From Run</button>
+            </div>
+
+            <!-- Template Stats -->
+            <div class="stats-grid" style="margin-bottom: 20px;">
+                <div class="stat-card">
+                    <div class="stat-content">
+                        <div class="stat-label">Total Templates</div>
+                        <div class="stat-value" id="template-total-count">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-content">
+                        <div class="stat-label">Total Uses</div>
+                        <div class="stat-value" id="template-total-uses">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-content">
+                        <div class="stat-label">Total Runs</div>
+                        <div class="stat-value" id="template-total-runs">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="templates-list-grid" class="templates-grid"></div>
+        </div>
+
+        <!-- Snapshots View -->
+        <div class="templates-tab-content" id="templates-snapshots-tab">
+            <div class="section-header">
+                Environment Snapshots
+                <button class="btn-primary" onclick="showCreateSnapshotModal()" style="margin-left: 12px;">Create Snapshot</button>
+            </div>
+            <div id="snapshots-list-grid" class="templates-grid"></div>
+        </div>
+
+        <!-- Experiments View -->
+        <div class="templates-tab-content" id="templates-experiments-tab">
+            <div class="section-header">
+                Experiment Tracking
+                <button class="btn-primary" onclick="showCreateExperimentModal()" style="margin-left: 12px;">Create Experiment</button>
+            </div>
+
+            <!-- Experiment Stats -->
+            <div class="stats-grid" style="margin-bottom: 20px;">
+                <div class="stat-card">
+                    <div class="stat-content">
+                        <div class="stat-label">Total Experiments</div>
+                        <div class="stat-value" id="experiment-total-count">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-content">
+                        <div class="stat-label">Running</div>
+                        <div class="stat-value" id="experiment-running-count">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-content">
+                        <div class="stat-label">Completed</div>
+                        <div class="stat-value" id="experiment-completed-count">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="experiments-list-grid" class="templates-grid"></div>
+        </div>
+    </div>
+
+    <!-- Monitoring Tab -->
+    <div class="tab-content" id="monitoring-tab">
+        <div class="monitoring-header">
+            <h2>Enhanced Monitoring</h2>
+            <div class="monitoring-tabs">
+                <button class="monitoring-tab-btn active" data-monitoring-tab="dashboards">Dashboards</button>
+                <button class="monitoring-tab-btn" data-monitoring-tab="alerts">Alerts</button>
+                <button class="monitoring-tab-btn" data-monitoring-tab="logs">Logs</button>
+                <button class="monitoring-tab-btn" data-monitoring-tab="profiler">GPU Profiler</button>
+                <button class="monitoring-tab-btn" data-monitoring-tab="bottlenecks">Bottlenecks</button>
+            </div>
+        </div>
+
+        <!-- Dashboards View -->
+        <div class="monitoring-tab-content active" id="monitoring-dashboards-tab">
+            <div class="section-header">
+                Custom Dashboards
+                <button class="btn-primary" onclick="showCreateDashboardModal()" style="margin-left: 12px;">Create Dashboard</button>
+            </div>
+            <div id="dashboards-grid" class="monitoring-grid"></div>
+        </div>
+
+        <!-- Alerts View -->
+        <div class="monitoring-tab-content" id="monitoring-alerts-tab">
+            <div class="section-header">
+                Alert Rules
+                <button class="btn-primary" onclick="showCreateAlertModal()" style="margin-left: 12px;">Create Rule</button>
+            </div>
+            <div id="alert-rules-grid" class="monitoring-grid"></div>
+
+            <div class="section-header" style="margin-top: 30px;">Active Alerts</div>
+            <div id="active-alerts-grid" class="monitoring-grid"></div>
+        </div>
+
+        <!-- Logs View -->
+        <div class="monitoring-tab-content" id="monitoring-logs-tab">
+            <div class="section-header">
+                Log Streaming
+                <button class="btn-secondary" id="log-stream-toggle" onclick="toggleLogStream()">Start Stream</button>
+            </div>
+            <div class="log-controls">
+                <select id="log-source-type" class="form-select">
+                    <option value="">All Sources</option>
+                    <option value="node">Nodes</option>
+                    <option value="run">Runs</option>
+                    <option value="system">System</option>
+                </select>
+                <select id="log-level" class="form-select">
+                    <option value="">All Levels</option>
+                    <option value="debug">Debug</option>
+                    <option value="info">Info</option>
+                    <option value="warning">Warning</option>
+                    <option value="error">Error</option>
+                </select>
+                <input type="text" id="log-search" class="form-input" placeholder="Search logs..." onkeyup="filterLogs()">
+            </div>
+            <div id="log-stream" class="log-stream"></div>
+        </div>
+
+        <!-- GPU Profiler View -->
+        <div class="monitoring-tab-content" id="monitoring-profiler-tab">
+            <div class="section-header">GPU Profiler</div>
+            <div class="profiler-controls">
+                <select id="profile-node" class="form-select">
+                    <option value="">Select Node...</option>
+                </select>
+                <select id="profile-gpu" class="form-select">
+                    <option value="">Select GPU...</option>
+                </select>
+                <input type="number" id="profile-duration" class="form-input" placeholder="Duration (seconds)" value="60" min="10" max="300">
+                <button class="btn-primary" onclick="startGPUProfiling()">Start Profiling</button>
+            </div>
+            <div id="profiling-results" class="profiling-results"></div>
+        </div>
+
+        <!-- Bottlenecks View -->
+        <div class="monitoring-tab-content" id="monitoring-bottlenecks-tab">
+            <div class="section-header">Bottleneck Detection</div>
+            <div class="bottleneck-controls">
+                <select id="bottleneck-run" class="form-select">
+                    <option value="">Select Run...</option>
+                </select>
+                <button class="btn-primary" onclick="detectBottlenecks()">Analyze</button>
+            </div>
+            <div id="bottleneck-results" class="bottleneck-results"></div>
+        </div>
+    </div>
+
+    <!-- Diagnostics Tab -->
+    <div class="tab-content" id="diagnostics-tab">
+        <div class="diagnostics-header">
+            <h2>Health Checks & Diagnostics</h2>
+            <div class="diagnostics-tabs">
+                <button class="diagnostics-tab-btn active" data-diagnostics-tab="health">Health Checks</button>
+                <button class="diagnostics-tab-btn" data-diagnostics-tab="stress">Stress Tests</button>
+                <button class="diagnostics-tab-btn" data-diagnostics-tab="network">Network Tests</button>
+                <button class="diagnostics-tab-btn" data-diagnostics-tab="reports">Diagnostic Reports</button>
+                <button class="diagnostics-tab-btn" data-diagnostics-tab="maintenance">Predictive Maintenance</button>
+            </div>
+        </div>
+
+        <!-- Health Checks View -->
+        <div class="diagnostics-tab-content active" id="diagnostics-health-tab">
+            <div class="section-header">
+                Health Checks
+                <button class="btn-primary" onclick="runHealthCheckOnNode()" style="margin-left: 12px;">Run Health Check</button>
+            </div>
+
+            <!-- Health Stats -->
+            <div class="stats-grid" style="margin-bottom: 20px;">
+                <div class="stat-card">
+                    <div class="stat-content">
+                        <div class="stat-label">Total Checks</div>
+                        <div class="stat-value" id="health-total-checks">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-content">
+                        <div class="stat-label">Avg Health Score</div>
+                        <div class="stat-value" id="health-avg-score">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-content">
+                        <div class="stat-label">Healthy Nodes</div>
+                        <div class="stat-value" id="health-healthy-count">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-content">
+                        <div class="stat-label">Critical Issues</div>
+                        <div class="stat-value" id="health-critical-count">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="health-checks-grid" class="diagnostics-grid"></div>
+        </div>
+
+        <!-- Stress Tests View -->
+        <div class="diagnostics-tab-content" id="diagnostics-stress-tab">
+            <div class="section-header">
+                GPU Stress Tests
+                <button class="btn-primary" onclick="showStartStressTestModal()" style="margin-left: 12px;">Start Stress Test</button>
+            </div>
+            <div id="stress-tests-grid" class="diagnostics-grid"></div>
+        </div>
+
+        <!-- Network Tests View -->
+        <div class="diagnostics-tab-content" id="diagnostics-network-tab">
+            <div class="section-header">
+                Network Connectivity Tests
+                <button class="btn-primary" onclick="showNetworkTestModal()" style="margin-left: 12px;">Run Network Test</button>
+            </div>
+            <div id="network-tests-grid" class="diagnostics-grid"></div>
+        </div>
+
+        <!-- Diagnostic Reports View -->
+        <div class="diagnostics-tab-content" id="diagnostics-reports-tab">
+            <div class="section-header">
+                Diagnostic Reports
+                <button class="btn-primary" onclick="generateDiagnosticReport()" style="margin-left: 12px;">Generate Report</button>
+            </div>
+            <div id="diagnostic-reports-grid" class="diagnostics-grid"></div>
+        </div>
+
+        <!-- Predictive Maintenance View -->
+        <div class="diagnostics-tab-content" id="diagnostics-maintenance-tab">
+            <div class="section-header">Predictive Maintenance Alerts</div>
+            <div id="maintenance-alerts-grid" class="diagnostics-grid"></div>
+        </div>
+    </div>
+
+    <!-- Run Comparison Modal -->
+    <div class="modal" id="run-comparison-modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Select Runs to Compare</h2>
+                <button class="modal-close" onclick="closeRunComparisonModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Select Metric to Compare</label>
+                    <select id="comparison-metric" class="form-select">
+                        <option value="loss">Loss</option>
+                        <option value="accuracy">Accuracy</option>
+                        <option value="learning_rate">Learning Rate</option>
+                        <option value="throughput">Throughput</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Select Runs (select multiple)</label>
+                    <div id="comparison-run-list" class="comparison-run-list"></div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn-secondary" onclick="closeRunComparisonModal()">Cancel</button>
+                    <button class="btn-primary" onclick="performRunComparison()">Compare</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="login-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Login</h2>
+                <button class="modal-close" onclick="closeLoginModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" class="form-input" placeholder="user@example.com" autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" class="form-input" placeholder="Password" autocomplete="current-password">
+                </div>
+                <div id="login-error" class="error-message" style="display: none;"></div>
+                <div class="form-actions">
+                    <button class="btn-secondary" onclick="closeLoginModal()">Cancel</button>
+                    <button class="btn-primary" onclick="handleLogin()">Login</button>
+                </div>
+                <div class="demo-credentials">
+                    <strong>Demo Credentials:</strong>
+                    <ul>
+                        <li><code>alice@acme.ai</code> / <code>password123</code> (Org Admin)</li>
+                        <li><code>bob@acme.ai</code> / <code>password123</code> (Team Lead)</li>
+                        <li><code>charlie@acme.ai</code> / <code>password123</code> (Member)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Job Submission Modal -->
+    <div class="modal" id="new-job-modal" style="display: none;">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h2>Create New Training Job</h2>
+                <button class="modal-close" onclick="closeNewJobModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="new-job-form" onsubmit="submitNewJob(event)">
+                    <div class="form-group">
+                        <label for="job-name">Job Name*</label>
+                        <input type="text" id="job-name" class="form-input" placeholder="e.g., GPT Fine-tuning" required>
+                    </div>
+
+                    <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label for="job-owner">Owner*</label>
+                            <input type="text" id="job-owner" class="form-input" placeholder="Your username" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="job-workload-type">Workload Type*</label>
+                            <select id="job-workload-type" class="form-select" required>
+                                <option value="training">Training</option>
+                                <option value="inference">Inference</option>
+                                <option value="fine_tuning">Fine-tuning</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label for="job-priority">Priority (1-10)*</label>
+                            <input type="number" id="job-priority" class="form-input" value="5" min="1" max="10" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="job-gpu-count">Number of GPUs</label>
+                            <input type="number" id="job-gpu-count" class="form-input" placeholder="Optional" min="1">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="job-gpu-type">Preferred GPU Type</label>
+                        <select id="job-gpu-type" class="form-select">
+                            <option value="">Any GPU Type</option>
+                            <option value="A100-80GB">A100-80GB</option>
+                            <option value="A100-40GB">A100-40GB</option>
+                            <option value="H100-80GB">H100-80GB</option>
+                            <option value="V100-32GB">V100-32GB</option>
+                            <option value="A40-48GB">A40-48GB</option>
+                            <option value="RTX-4090-24GB">RTX-4090-24GB</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="job-description">Description</label>
+                        <textarea id="job-description" class="form-input" rows="3" placeholder="Optional description of the training job"></textarea>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-checkbox">
+                            <input type="checkbox" id="job-auto-start" checked>
+                            <span>Automatically allocate resources and start when available</span>
+                        </label>
+                    </div>
+
+                    <div id="new-job-error" class="error-message" style="display: none; margin-top: 16px;"></div>
+
+                    <div class="form-actions" style="margin-top: 24px;">
+                        <button type="button" class="btn-secondary" onclick="closeNewJobModal()">Cancel</button>
+                        <button type="submit" class="btn-primary">Create Job</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="autoscale.js"></script>
+    <script src="templates.js"></script>
+    <script src="monitoring.js"></script>
+    <script src="collaboration.js"></script>
+    <script src="diagnostics.js"></script>
+</body>
+</html>
